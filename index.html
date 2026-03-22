@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrbitV2 - Remote Control</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a1a;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at 20% 50%, rgba(123, 47, 247, 0.15) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 20%, rgba(90, 30, 200, 0.1) 0%, transparent 50%),
+                        radial-gradient(ellipse at 50% 80%, rgba(150, 50, 255, 0.08) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        /* Orbit animation in header */
+        .orbit-container {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            margin: 30px auto 10px;
+        }
+
+        .orbit-ball-main {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background: #1a1a2e;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 15px rgba(123, 47, 247, 0.5);
+            border: 2px solid #7b2ff7;
+        }
+
+        .orbit-ball-small {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #7b2ff7;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            animation: orbit 2s linear infinite;
+            box-shadow: 0 0 10px rgba(123, 47, 247, 0.8);
+        }
+
+        @keyframes orbit {
+            0% { transform: translate(-50%, -50%) rotate(0deg) translateX(30px) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg) translateX(30px) rotate(-360deg); }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #7b2ff7, #a855f7, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .subtitle .owner {
+            color: #3b82f6;
+            font-weight: bold;
+        }
+
+        .subtitle .owl {
+            color: #8B4513;
+            font-size: 0.85rem;
+        }
+
+        .discord-link {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 0.85rem;
+        }
+
+        .discord-link a {
+            color: #7b2ff7;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .discord-link a:hover {
+            color: #a855f7;
+            text-decoration: underline;
+        }
+
+        /* Login Section */
+        .login-section {
+            background: rgba(26, 26, 46, 0.9);
+            border: 1px solid rgba(123, 47, 247, 0.3);
+            border-radius: 16px;
+            padding: 40px;
+            width: 90%;
+            max-width: 420px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .login-section h2 {
+            color: #c084fc;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .login-section p {
+            color: #9ca3af;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            text-align: left;
+            color: #9ca3af;
+            margin-bottom: 5px;
+            font-size: 0.85rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(10, 10, 26, 0.8);
+            border: 1px solid rgba(123, 47, 247, 0.3);
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 1.1rem;
+            text-align: center;
+            letter-spacing: 4px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: #7b2ff7;
+        }
+
+        .input-group input::placeholder {
+            letter-spacing: 1px;
+            color: #4b5563;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #7b2ff7, #a855f7);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(123, 47, 247, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: rgba(123, 47, 247, 0.2);
+            color: #c084fc;
+            border: 1px solid rgba(123, 47, 247, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(123, 47, 247, 0.3);
+        }
+
+        .btn-active {
+            background: linear-gradient(135deg, #7b2ff7, #a855f7) !important;
+            color: white !important;
+            box-shadow: 0 3px 15px rgba(123, 47, 247, 0.4);
+        }
+
+        .status {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .status.error {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            display: block;
+        }
+
+        .status.success {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            display: block;
+        }
+
+        .status.info {
+            background: rgba(123, 47, 247, 0.2);
+            color: #c084fc;
+            border: 1px solid rgba(123, 47, 247, 0.3);
+            display: block;
+        }
+
+        /* Control Panel (hidden until authenticated) */
+        .control-panel {
+            display: none;
+            width: 90%;
+            max-width: 500px;
+            margin-top: 20px;
+        }
+
+        .control-panel.active {
+            display: block;
+        }
+
+        .panel-card {
+            background: rgba(26, 26, 46, 0.9);
+            border: 1px solid rgba(123, 47, 247, 0.3);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .panel-card h3 {
+            color: #c084fc;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+
+        /* Camera buttons */
+        .camera-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        /* WASD Controls */
+        .wasd-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .wasd-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .key-btn {
+            width: 60px;
+            height: 60px;
+            background: rgba(10, 10, 26, 0.8);
+            border: 2px solid rgba(123, 47, 247, 0.3);
+            border-radius: 10px;
+            color: #c084fc;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.1s;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .key-btn:hover {
+            border-color: #7b2ff7;
+        }
+
+        .key-btn.pressed {
+            background: linear-gradient(135deg, #7b2ff7, #a855f7);
+            color: white;
+            border-color: #a855f7;
+            transform: scale(0.95);
+        }
+
+        .key-btn.space {
+            width: 188px;
+        }
+
+        .key-placeholder {
+            width: 60px;
+            height: 60px;
+        }
+
+        /* Connection indicator */
+        .connection-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .connection-dot.connected {
+            background: #22c55e;
+            box-shadow: 0 0 8px rgba(34, 197, 94, 0.5);
+        }
+
+        .connection-dot.disconnected {
+            background: #ef4444;
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.5);
+        }
+
+        .connection-status {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            color: #9ca3af;
+        }
+
+        /* Credits footer */
+        .credits {
+            margin-top: 30px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #4b5563;
+            font-size: 0.8rem;
+        }
+
+        .credits span {
+            color: #7b2ff7;
+        }
+
+        /* Instructions */
+        .instructions {
+            color: #6b7280;
+            font-size: 0.8rem;
+            text-align: center;
+            margin-top: 10px;
+            line-height: 1.6;
+        }
+
+        .instructions code {
+            background: rgba(123, 47, 247, 0.15);
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #c084fc;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Orbit Animation -->
+    <div class="orbit-container">
+        <div class="orbit-ball-main"></div>
+        <div class="orbit-ball-small"></div>
+    </div>
+
+    <h1>OrbitV2</h1>
+    <div class="subtitle">
+        <div class="owner">Owner - Polar</div>
+        <div class="owl">Emotional support owl - lilmelon_09</div>
+    </div>
+    <div class="discord-link">
+        <a href="https://discord.gg/bC9dVcMw4p" target="_blank">discord.gg/bC9dVcMw4p</a>
+    </div>
+
+    <!-- Login Section -->
+    <div class="login-section" id="loginSection">
+        <h2>Remote Control Login</h2>
+        <p>Enter the code shown in your OrbitV2 menu<br>(Password > Show Current Code)</p>
+
+        <div class="input-group">
+            <label>Connection Port</label>
+            <input type="number" id="portInput" value="6969" placeholder="6969">
+        </div>
+
+        <div class="input-group">
+            <label>Access Code</label>
+            <input type="text" id="passwordInput" maxlength="6" placeholder="000000" autocomplete="off">
+        </div>
+
+        <button class="btn btn-primary" id="connectBtn" onclick="connect()">Connect</button>
+
+        <div class="status" id="loginStatus"></div>
+
+        <div class="instructions">
+            <br>
+            1. Open OrbitV2 menu in-game<br>
+            2. Go to <code>Password</code> category<br>
+            3. Select <code>Show Current Code</code><br>
+            4. Enter the 6-digit code above<br>
+            5. Make sure the port matches (default: <code>6969</code>)
+        </div>
+    </div>
+
+    <!-- Control Panel (shown after login) -->
+    <div class="control-panel" id="controlPanel">
+
+        <div class="connection-status">
+            <span class="connection-dot connected" id="connDot"></span>
+            <span id="connText">Connected to OrbitV2</span>
+        </div>
+
+        <!-- Camera Controls -->
+        <div class="panel-card">
+            <h3>Camera Mode</h3>
+            <div class="camera-buttons">
+                <button class="btn btn-secondary btn-active" id="btnFP" onclick="setCamera('FP')">First Person</button>
+                <button class="btn btn-secondary" id="btnTP" onclick="setCamera('TP')">Third Person</button>
+            </div>
+        </div>
+
+        <!-- Movement Controls -->
+        <div class="panel-card">
+            <h3>Movement Controls</h3>
+            <div class="wasd-container">
+                <div class="wasd-row">
+                    <div class="key-placeholder"></div>
+                    <div class="key-btn" id="keyW" data-key="W">W</div>
+                    <div class="key-placeholder"></div>
+                </div>
+                <div class="wasd-row">
+                    <div class="key-btn" id="keyA" data-key="A">A</div>
+                    <div class="key-btn" id="keyS" data-key="S">S</div>
+                    <div class="key-btn" id="keyD" data-key="D">D</div>
+                </div>
+                <div class="wasd-row">
+                    <div class="key-btn space" id="keySpace" data-key="SPACE">SPACE</div>
+                </div>
+            </div>
+            <div class="instructions" style="margin-top: 15px;">
+                Use your keyboard or tap/click the buttons above<br>
+                <code>WASD</code> = Move | <code>Space</code> = Jump
+            </div>
+        </div>
+
+        <button class="btn btn-secondary" onclick="disconnect()" style="width: 100%; margin-top: 5px;">Disconnect</button>
+    </div>
+
+    <div class="credits">
+        <span>OrbitV2</span> | PolarGT | Glitch | W1ngz | Oxg
+    </div>
+
+    <script>
+        let ws = null;
+        let authenticated = false;
+        const keysDown = {};
+
+        function showStatus(id, message, type) {
+            const el = document.getElementById(id);
+            el.textContent = message;
+            el.className = 'status ' + type;
+        }
+
+        function connect() {
+            const port = document.getElementById('portInput').value || '6969';
+            const password = document.getElementById('passwordInput').value;
+
+            if (!password) {
+                showStatus('loginStatus', 'Please enter the access code', 'error');
+                return;
+            }
+
+            document.getElementById('connectBtn').disabled = true;
+            showStatus('loginStatus', 'Connecting to ws://localhost:' + port + '...', 'info');
+
+            try {
+                ws = new WebSocket('ws://localhost:' + port);
+
+                ws.onopen = function() {
+                    showStatus('loginStatus', 'Connected! Authenticating...', 'info');
+                    ws.send('AUTH:' + password);
+                };
+
+                ws.onmessage = function(event) {
+                    const msg = event.data;
+
+                    if (msg === 'AUTH:OK') {
+                        authenticated = true;
+                        document.getElementById('loginSection').style.display = 'none';
+                        document.getElementById('controlPanel').classList.add('active');
+                    } else if (msg === 'AUTH:FAIL') {
+                        showStatus('loginStatus', 'Wrong code! Check your menu for the correct code.', 'error');
+                        document.getElementById('connectBtn').disabled = false;
+                        ws.close();
+                    } else if (msg === 'PONG') {
+                        // Heartbeat response
+                    } else if (msg.startsWith('CAM:OK:')) {
+                        const mode = msg.split(':')[2];
+                        document.getElementById('btnFP').classList.toggle('btn-active', mode === 'FP');
+                        document.getElementById('btnTP').classList.toggle('btn-active', mode === 'TP');
+                    }
+                };
+
+                ws.onclose = function() {
+                    if (authenticated) {
+                        document.getElementById('connDot').className = 'connection-dot disconnected';
+                        document.getElementById('connText').textContent = 'Disconnected';
+                    }
+                    document.getElementById('connectBtn').disabled = false;
+                    authenticated = false;
+                };
+
+                ws.onerror = function() {
+                    showStatus('loginStatus', 'Could not connect. Make sure the game is running with OrbitV2 loaded.', 'error');
+                    document.getElementById('connectBtn').disabled = false;
+                };
+
+            } catch (e) {
+                showStatus('loginStatus', 'Connection error: ' + e.message, 'error');
+                document.getElementById('connectBtn').disabled = false;
+            }
+        }
+
+        function disconnect() {
+            if (ws) ws.close();
+            authenticated = false;
+            document.getElementById('loginSection').style.display = '';
+            document.getElementById('controlPanel').classList.remove('active');
+            document.getElementById('connectBtn').disabled = false;
+            document.getElementById('loginStatus').className = 'status';
+            document.getElementById('passwordInput').value = '';
+        }
+
+        function setCamera(mode) {
+            if (ws && authenticated) {
+                ws.send('CAM:' + mode);
+            }
+        }
+
+        function sendKey(key, state) {
+            if (ws && authenticated) {
+                ws.send('KEY:' + key + ':' + state);
+            }
+        }
+
+        // Keyboard input
+        document.addEventListener('keydown', function(e) {
+            if (!authenticated) return;
+            const key = e.key.toUpperCase();
+            const mapped = { 'W': 'W', 'A': 'A', 'S': 'S', 'D': 'D', ' ': 'SPACE' };
+            const k = mapped[key] || mapped[e.key];
+
+            if (k && !keysDown[k]) {
+                keysDown[k] = true;
+                sendKey(k, '1');
+                const el = document.getElementById('key' + (k === 'SPACE' ? 'Space' : k));
+                if (el) el.classList.add('pressed');
+                e.preventDefault();
+            }
+        });
+
+        document.addEventListener('keyup', function(e) {
+            if (!authenticated) return;
+            const key = e.key.toUpperCase();
+            const mapped = { 'W': 'W', 'A': 'A', 'S': 'S', 'D': 'D', ' ': 'SPACE' };
+            const k = mapped[key] || mapped[e.key];
+
+            if (k) {
+                keysDown[k] = false;
+                sendKey(k, '0');
+                const el = document.getElementById('key' + (k === 'SPACE' ? 'Space' : k));
+                if (el) el.classList.remove('pressed');
+                e.preventDefault();
+            }
+        });
+
+        // Touch/click support for on-screen buttons
+        document.querySelectorAll('.key-btn').forEach(function(btn) {
+            const key = btn.dataset.key;
+            if (!key) return;
+
+            btn.addEventListener('mousedown', function(e) {
+                e.preventDefault();
+                sendKey(key, '1');
+                btn.classList.add('pressed');
+            });
+
+            btn.addEventListener('mouseup', function(e) {
+                e.preventDefault();
+                sendKey(key, '0');
+                btn.classList.remove('pressed');
+            });
+
+            btn.addEventListener('mouseleave', function(e) {
+                sendKey(key, '0');
+                btn.classList.remove('pressed');
+            });
+
+            btn.addEventListener('touchstart', function(e) {
+                e.preventDefault();
+                sendKey(key, '1');
+                btn.classList.add('pressed');
+            });
+
+            btn.addEventListener('touchend', function(e) {
+                e.preventDefault();
+                sendKey(key, '0');
+                btn.classList.remove('pressed');
+            });
+        });
+
+        // Enter key to login
+        document.getElementById('passwordInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') connect();
+        });
+
+        // Heartbeat ping every 10 seconds
+        setInterval(function() {
+            if (ws && authenticated && ws.readyState === WebSocket.OPEN) {
+                ws.send('PING');
+            }
+        }, 10000);
+    </script>
+</body>
+</html>
