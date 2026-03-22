@@ -411,15 +411,20 @@
     <!-- Login Section -->
     <div class="login-section" id="loginSection">
         <h2>Remote Control Login</h2>
-        <p>Enter the code shown in your OrbitV2 menu<br>(Password > Show Current Code)</p>
+        <p>Enter the IP and code shown in your OrbitV2 menu<br>(Password category in the menu)</p>
 
         <div class="input-group">
-            <label>Connection Port</label>
+            <label>Quest IP Address (shown in Password menu)</label>
+            <input type="text" id="ipInput" placeholder="192.168.1.xxx" autocomplete="off" style="letter-spacing:1px">
+        </div>
+
+        <div class="input-group">
+            <label>Port (default 6969)</label>
             <input type="number" id="portInput" value="6969" placeholder="6969">
         </div>
 
         <div class="input-group">
-            <label>Access Code</label>
+            <label>Access Code (6-digit code from menu)</label>
             <input type="text" id="passwordInput" maxlength="6" placeholder="000000" autocomplete="off">
         </div>
 
@@ -429,11 +434,14 @@
 
         <div class="instructions">
             <br>
-            1. Open OrbitV2 menu in-game<br>
-            2. Go to <code>Password</code> category<br>
-            3. Select <code>Show Current Code</code><br>
-            4. Enter the 6-digit code above<br>
-            5. Make sure the port matches (default: <code>6969</code>)
+            <strong>How to connect:</strong><br><br>
+            1. Make sure your <strong>PC and Quest are on the same WiFi</strong><br>
+            2. Open OrbitV2 menu in VR<br>
+            3. Go to <code>Password</code> category<br>
+            4. Your Quest IP will show at the top (e.g. <code>192.168.1.50</code>)<br>
+            5. Enter the IP, code, and hit Connect<br><br>
+            <strong>OR</strong> type <code>http://QUEST-IP:6969</code> in your browser<br>
+            (replace QUEST-IP with the IP shown in the menu)
         </div>
     </div>
 
@@ -497,8 +505,14 @@
         }
 
         function connect() {
+            const ip = document.getElementById('ipInput').value;
             const port = document.getElementById('portInput').value || '6969';
             const password = document.getElementById('passwordInput').value;
+
+            if (!ip) {
+                showStatus('loginStatus', 'Please enter your Quest IP address (shown in Password menu)', 'error');
+                return;
+            }
 
             if (!password) {
                 showStatus('loginStatus', 'Please enter the access code', 'error');
@@ -506,10 +520,10 @@
             }
 
             document.getElementById('connectBtn').disabled = true;
-            showStatus('loginStatus', 'Connecting to ws://localhost:' + port + '...', 'info');
+            showStatus('loginStatus', 'Connecting to ws://' + ip + ':' + port + '...', 'info');
 
             try {
-                ws = new WebSocket('ws://localhost:' + port);
+                ws = new WebSocket('ws://' + ip + ':' + port);
 
                 ws.onopen = function() {
                     showStatus('loginStatus', 'Connected! Authenticating...', 'info');
